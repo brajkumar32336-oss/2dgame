@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PACKET WARD // G0453</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23070b12'/%3E%3Cpath d='M16 4l10 4v8c0 6-4 10-10 12C10 26 6 22 6 16V8z' fill='none' stroke='%2322d3ee' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='15' r='3' fill='%2334d399'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud-bar hud-top">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title">PACKET WARD</span>
+        <span class="brand-tag">G0453</span>
+      </div>
+
+      <div class="stats-group">
+        <div class="stat-pill">
+          <span class="stat-label">SCORE</span>
+          <span class="stat-value" id="hudScore">00000</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">WAVE</span>
+          <span class="stat-value" id="hudWave">01</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">COMBO</span>
+          <span class="stat-value accent-amber" id="hudCombo">x1.0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">ONLINE</span>
+          <span class="stat-value accent-emerald" id="hudOnline">5/5</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">BEST</span>
+          <span class="stat-value accent-muted" id="hudBest">00000</span>
+        </div>
+      </div>
+
+      <div class="utility-actions">
+        <button id="muteBtn" class="icon-btn" type="button" title="Toggle Sound (M)" aria-label="Toggle Sound">
+          SFX: ON
+        </button>
+        <button id="pauseBtn" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause Game" disabled>
+          PAUSE
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Canvas Stage -->
+    <main class="stage-wrap">
+      <canvas id="gameCanvas" aria-label="Packet Ward server defense arena"></canvas>
+      <div class="scanlines" aria-hidden="true"></div>
+
+      <!-- Start Overlay -->
+      <section id="startOverlay" class="overlay visible" aria-live="polite">
+        <div class="panel">
+          <div class="panel-kicker">NOC DEFENSE TERMINAL // G0453</div>
+          <h1 class="panel-title">PACKET WARD</h1>
+          <p class="panel-subtitle">
+            Hostile packets are breaching the core rack. Reallocate your limited
+            <strong>SEC Units</strong> between servers in real time to intercept threats and keep the cluster online.
+          </p>
+
+          <div class="brief-grid">
+            <div class="brief-card">
+              <div class="brief-head">ALLOCATE</div>
+              <div class="brief-body">Click a server (or keys <code>1-5</code>) to assign +1 SEC shield (max 3).</div>
+            </div>
+            <div class="brief-card">
+              <div class="brief-head">RECLAIM</div>
+              <div class="brief-body">Right-click a server, click <code>−</code>, or use <code>Shift+1-5</code> to pull units back.</div>
+            </div>
+            <div class="brief-card">
+              <div class="brief-head">EMP PURGE</div>
+              <div class="brief-body">Intercept threats to charge EMP. Press <code>SPACE</code> to wipe active packets.</div>
+            </div>
+          </div>
+
+          <div class="legend-row">
+            <span class="legend-item"><i class="swatch probe"></i>PROBE</span>
+            <span class="legend-item"><i class="swatch swarm"></i>DDOS</span>
+            <span class="legend-item"><i class="swatch worm"></i>WORM</span>
+            <span class="legend-item"><i class="swatch exploit"></i>EXPLOIT</span>
+            <span class="legend-item"><i class="swatch patch"></i>PATCH (+HP)</span>
+          </div>
+
+          <button id="startBtn" class="primary-btn" type="button">
+            START DEFENSE
+          </button>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="pauseOverlay" class="overlay" aria-live="polite">
+        <div class="panel panel-compact">
+          <div class="panel-kicker">SIMULATION SUSPENDED</div>
+          <h2 class="panel-title-sm">PAUSED</h2>
+          <p class="panel-subtitle">Press <code>P</code> or <code>ESC</code> to return to active monitoring.</p>
+          <div class="btn-row">
+            <button id="resumeBtn" class="primary-btn" type="button">RESUME</button>
+            <button id="pauseRestartBtn" class="secondary-btn" type="button">RESTART</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="gameOverOverlay" class="overlay" aria-live="polite">
+        <div class="panel panel-compact">
+          <div class="panel-kicker accent-crimson">CLUSTER OFFLINE</div>
+          <h2 class="panel-title-sm">BREACH COMPLETE</h2>
+          <div class="summary-grid">
+            <div class="summary-cell">
+              <span class="stat-label">FINAL SCORE</span>
+              <span class="summary-value" id="finalScore">0</span>
+            </div>
+            <div class="summary-cell">
+              <span class="stat-label">WAVE REACHED</span>
+              <span class="summary-value" id="finalWave">1</span>
+            </div>
+            <div class="summary-cell">
+              <span class="stat-label">INTERCEPTED</span>
+              <span class="summary-value" id="finalIntercepted">0</span>
+            </div>
+            <div class="summary-cell">
+              <span class="stat-label">BEST RECORD</span>
+              <span class="summary-value accent-emerald" id="finalBest">0</span>
+            </div>
+          </div>
+          <button id="restartBtn" class="primary-btn" type="button">REDEPLOY</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Resource Bar -->
+    <footer class="hud-bar hud-bottom">
+      <div class="sec-tray">
+        <div class="sec-meta">
+          <span class="stat-label">SEC UNITS</span>
+          <span class="sec-count" id="secCountText">6 / 6 FREE</span>
+        </div>
+        <div class="sec-tokens" id="secTokens" aria-label="Available security units"></div>
+      </div>
+
+      <div class="control-hint">
+        <span><code>LMB</code>/<code>1-5</code> +SEC</span>
+        <span><code>RMB</code>/<code>−</code> −SEC</span>
+        <span><code>R</code> Recall</span>
+        <span><code>SPACE</code> EMP</span>
+      </div>
+
+      <div class="action-buttons">
+        <button id="recallBtn" class="secondary-btn btn-sm" type="button" disabled>
+          RECALL ALL
+        </button>
+        <button id="empBtn" class="emp-btn btn-sm" type="button" disabled>
+          <span class="emp-fill" id="empFill"></span>
+          <span class="emp-text" id="empText">EMP 0%</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
